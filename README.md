@@ -73,6 +73,7 @@ The agent calls `get_profile` with `platform="tiktok"` and `username="nasa"`, re
 - The agent gets a clear message instead of a stack trace when the key is invalid, the credits run out, the source is temporarily unavailable or the API cannot be reached.
 - Tested with the official MCP Python SDK (`mcp`) versions 1.30 and 2.3.
 
+Full guide: https://sociallens.dev/blog/social-media-mcp-server-ai-agent-data
 More guides: https://sociallens.dev/blog
 
 ## License
