@@ -1,81 +1,100 @@
 # sociallens-mcp
 
-MCP server that gives your AI agent read access to public social media data from TikTok, Instagram, YouTube, X, Reddit, LinkedIn, Threads, Pinterest and Facebook.
+Model Context Protocol (MCP) server for [SocialLens](https://sociallens.dev).
+It gives MCP clients like **Claude Desktop** and **Cursor** live, public social
+media data from 17 networks: follower counts, profiles, posts, comments,
+search, ads, transcripts, public emails and demographics.
 
-Powered by the SocialLens API. Get a free API key (250 free reads, no credit card): https://sociallens.dev/register
+Ask your assistant *"how many followers does mrbeast have on TikTok?"* and it
+pulls the real number instead of guessing.
 
-## Install
+## Requirements
 
-You need Python 3.10 or newer.
+- Node.js 18+
+- A SocialLens API key. Create one at [sociallens.dev](https://sociallens.dev) —
+  you get 250 free credits on signup. 1 credit per successful call; errors
+  cost nothing.
 
-1. Download this repository to your machine.
-2. Install the two dependencies with the same Python that will run the server:
+## Claude Desktop
 
-```bash
-pip install -r requirements.txt
-```
-
-The server talks to your MCP client over stdio and reads the key only from the `SOCIALLENS_API_KEY` environment variable. It refuses to start without it.
-
-### Claude Code
-
-```bash
-claude mcp add --env SOCIALLENS_API_KEY=sk_live_YOUR_KEY --transport stdio sociallens -- python /absolute/path/to/sociallens-mcp/server.py
-```
-
-Keep `--transport stdio` between `--env` and the server name, otherwise the CLI reads the name as another env pair.
-
-### Cursor and other MCP clients
-
-Add the server to `~/.cursor/mcp.json` (all projects) or `.cursor/mcp.json` (one project):
+Open **Settings → Developer → Edit Config** and add:
 
 ```json
 {
   "mcpServers": {
     "sociallens": {
-      "command": "python",
-      "args": ["/absolute/path/to/sociallens-mcp/server.py"],
+      "command": "npx",
+      "args": ["-y", "sociallens-mcp"],
       "env": {
-        "SOCIALLENS_API_KEY": "sk_live_YOUR_KEY"
+        "SOCIALLENS_API_KEY": "sk_live_your_key_here"
       }
     }
   }
 }
 ```
 
-Other clients that use the `mcpServers` JSON format take the same block. If your system only has `python3`, use it as the command.
+Restart Claude Desktop. You should see the SocialLens tools appear.
+
+## Cursor
+
+**Settings → MCP → Add new MCP server**, or add to `~/.cursor/mcp.json`:
+
+```json
+{
+  "mcpServers": {
+    "sociallens": {
+      "command": "npx",
+      "args": ["-y", "sociallens-mcp"],
+      "env": {
+        "SOCIALLENS_API_KEY": "sk_live_your_key_here"
+      }
+    }
+  }
+}
+```
+
+## Any other MCP client
+
+Run the server over stdio with your key in the environment:
+
+```bash
+SOCIALLENS_API_KEY=sk_live_your_key_here npx -y sociallens-mcp
+```
 
 ## Tools
 
 | Tool | What it does | Networks |
-| --- | --- | --- |
-| `get_profile` | Public profile: followers, following, bio, verified and private flags, avatar | All 9 |
-| `get_post` | Metrics of one post or video by URL: likes, views, comments, shares, author, caption | All except LinkedIn |
-| `get_profile_posts` | Recent posts of a profile with their counters, one page per call | All 9 |
-| `get_post_comments` | Public comments of one post: text, author, likes, replies | TikTok, Instagram, YouTube, Facebook, Reddit |
-| `get_followers` | Accounts that follow a profile, one page per call | TikTok only |
-| `get_following` | Accounts a profile follows, one page per call | TikTok only |
-| `check_api_key` | Checks that your key works. Free | Not tied to a network |
+|---|---|---|
+| `get_profile` | Profile + follower/subscriber counts, bio, verification, links | 17 networks |
+| `get_post` | Single post/video metrics (likes, comments, views), caption, media | 16 networks |
+| `list_profile_posts` | Recent posts for a profile (paginated) | 9 networks |
+| `list_post_comments` | Comments on a post/video (paginated) | TikTok, Instagram, YouTube, Facebook, Reddit |
+| `list_followers` | Followers of a profile (paginated) | TikTok |
+| `list_following` | Accounts a profile follows (paginated) | TikTok |
+| `search` | Search users or videos by query | TikTok, Instagram, Threads |
+| `transcribe_post` | Transcript/captions of a video | YouTube, TikTok, Instagram, X, Reddit, Facebook, Rumble |
+| `get_demographics` | Audience demographics | TikTok |
+| `find_emails` | Public contact email(s) listed on a profile | Instagram, TikTok, YouTube, X, Facebook |
+| `search_ads` | Search a platform's public ad library | Facebook, LinkedIn, TikTok, Google |
+| `check_api_key` | Verify your key and see remaining credits (free) | — |
 
-Every tool returns the JSON of the SocialLens API unchanged. A successful read costs 1 credit, `check_api_key` costs nothing, and errors are not charged.
+Supported `get_profile` networks: Instagram, TikTok, X, Reddit, YouTube,
+Facebook, LinkedIn, Threads, Pinterest, Telegram, Bluesky, Truth Social,
+Cosmos, SoundCloud, Kwai, GitHub, Spotify.
 
-## Example
+## Environment variables
 
-Ask your agent:
+| Variable | Required | Default | Notes |
+|---|---|---|---|
+| `SOCIALLENS_API_KEY` | yes | — | Your `sk_live_...` key. |
+| `SOCIALLENS_API_BASE` | no | `https://api.sociallens.dev` | Override the API base URL. |
 
-> How many followers does @nasa have on TikTok?
+## Links
 
-The agent calls `get_profile` with `platform="tiktok"` and `username="nasa"`, receives the profile JSON from the API (fields such as `followers`, `followers_rounded`, `is_exact` and `verified`) and answers with the number in `followers`.
-
-## Notes
-
-- `get_followers` and `get_following` are TikTok only. For the follower count on any network, use `get_profile`.
-- The agent gets a clear message instead of a stack trace when the key is invalid, the credits run out, the source is temporarily unavailable or the API cannot be reached.
-- Tested with the official MCP Python SDK (`mcp`) versions 1.30 and 2.3.
-
-Full guide: https://sociallens.dev/blog/social-media-mcp-server-ai-agent-data
-More guides: https://sociallens.dev/blog
+- Website & dashboard: https://sociallens.dev
+- Integrations guide: https://sociallens.dev/agents
+- API docs: https://sociallens.dev/docs
 
 ## License
 
-MIT
+MIT © 2026 SocialLens
