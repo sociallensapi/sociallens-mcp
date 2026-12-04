@@ -1,0 +1,24 @@
+startCommand:
+  type: stdio
+  configSchema:
+    type: object
+    required:
+      - sociallensApiKey
+    properties:
+      sociallensApiKey:
+        type: string
+        description: Your SocialLens API key (sk_live_...). Free at https://sociallens.dev/register
+      sociallensApiBase:
+        type: string
+        description: Optional. Override the API base URL. Defaults to https://api.sociallens.dev
+  commandFunction: |
+    (config) => ({
+      command: 'npx',
+      args: ['-y', 'sociallens-mcp'],
+      env: {
+        SOCIALLENS_API_KEY: config.sociallensApiKey,
+        ...(config.sociallensApiBase ? { SOCIALLENS_API_BASE: config.sociallensApiBase } : {})
+      }
+    })
+  exampleConfig:
+    sociallensApiKey: sk_live_your_key_here
