@@ -1,0 +1,25 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "dev.sociallens/sociallens-mcp",
+  "description": "Public social media data across 17 networks for AI agents: follower counts, profiles, posts.",
+  "repository": {
+    "url": "https://github.com/sociallensapi/sociallens-mcp",
+    "source": "github"
+  },
+  "version": "0.1.1",
+  "websiteUrl": "https://sociallens.dev/agents",
+  "packages": [
+    {
+      "registryType": "npm",
+      "registryBaseUrl": "https://registry.npmjs.org",
+      "identifier": "sociallens-mcp",
+      "version": "0.1.1",
+      "runtimeHint": "npx",
+      "transport": { "type": "stdio" },
+      "environmentVariables": [
+        { "name": "SOCIALLENS_API_KEY", "description": "Your SocialLens API key (sk_live_...). Free at https://sociallens.dev/register", "isRequired": true, "isSecret": true },
+        { "name": "SOCIALLENS_API_BASE", "description": "Optional. Override API base URL. Defaults to https://api.sociallens.dev", "isRequired": false }
+      ]
+    }
+  ]
+}
