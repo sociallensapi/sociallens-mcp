@@ -12,8 +12,9 @@ pulls the real number instead of guessing.
 
 - Node.js 18+
 - A SocialLens API key. Create one at [sociallens.dev](https://sociallens.dev) —
-  you get 250 free credits on signup. 1 credit per successful call; errors
-  cost nothing.
+  you get 250 free credits on signup. Most reads cost 1 credit; creator email
+  lookups (`find_emails`) cost 2; bulk `get_profiles` is charged per profile
+  returned; `check_api_key` is free; errors are never charged.
 
 ## Claude Desktop
 
@@ -95,6 +96,10 @@ Cosmos, SoundCloud, Kwai, GitHub, Spotify.
 - Website & dashboard: https://sociallens.dev
 - Integrations guide: https://sociallens.dev/agents
 - API docs: https://sociallens.dev/docs
+
+## Security
+
+To report a vulnerability, see [SECURITY.md](SECURITY.md). Please do not open a public issue for security reports.
 
 ## License
 

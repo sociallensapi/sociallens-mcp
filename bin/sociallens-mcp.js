@@ -8,15 +8,16 @@
  * demographics data.
  *
  * Auth: set SOCIALLENS_API_KEY in the environment (get a key at
- * https://sociallens.dev, 250 free credits on signup). 1 credit per successful
- * call; errors cost 0.
+ * https://sociallens.dev, 250 free credits on signup). Most reads cost 1 credit;
+ * creator emails (find_emails) cost 2; check_api_key is free; errors are never
+ * charged.
  */
 
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
 
-const VERSION = "0.2.0";
+const VERSION = "0.2.1";
 const API_BASE = (process.env.SOCIALLENS_API_BASE || "https://api.sociallens.dev").replace(/\/+$/, "");
 const API_KEY = process.env.SOCIALLENS_API_KEY || "";
 
@@ -140,7 +141,7 @@ server.registerTool(
     title: "Get social profile",
     description:
       "Public profile for a username on a social network: follower/subscriber counts, bio, verification, links and more. " +
-      "Use this for questions like 'how many followers does X have'. 1 credit per success.",
+      "Use this for questions like 'how many followers does X have'. 1 credit per success. Example: platform='instagram', username='cristiano'.",
     inputSchema: {
       platform: z.enum(PROFILE_PLATFORMS).describe("Social network."),
       username: z.string().describe("Handle/username without the @ (for YouTube a channel handle or id; for Reddit the subreddit or user)."),
@@ -159,7 +160,7 @@ server.registerTool(
     description:
       "Read up to 25 public profiles on one network in a single call. Prefer this over calling get_profile in a loop when you have several handles on the same platform (for example to compare follower counts). " +
       "Charged 1 credit per profile returned; handles that do not exist and source errors are free. If the balance runs out partway through, the call stops and 'stopped_reason' is set (still a normal result, not an error). " +
-      "Each item in 'results' has a status of ok, not_found or error; an ok item carries the full profile fields.",
+      "Each item in 'results' has a status of ok, not_found or error; an ok item carries the full profile fields. Example: platform='instagram', usernames=['cristiano','leomessi','nike'].",
     inputSchema: {
       platform: z.enum(BULK_PLATFORMS).describe("Social network. Every handle in the call uses this platform."),
       usernames: z.array(z.string()).min(1).max(25).describe("1 to 25 handles without the @. Duplicates are removed."),
@@ -179,7 +180,7 @@ server.registerTool(
   "get_post",
   {
     title: "Get post",
-    description: "Public data for a single post/video by its URL: counts (likes, comments, views), caption, author, media. 1 credit per success.",
+    description: "Public data for a single post/video by its URL: counts (likes, comments, views), caption, author, media. 1 credit per success. Example: platform='tiktok', url='https://www.tiktok.com/@user/video/123'.",
     inputSchema: {
       platform: z.enum(POST_PLATFORMS).describe("Social network (LinkedIn not supported for posts)."),
       url: z.string().describe("Full URL of the post/video."),
@@ -194,7 +195,7 @@ server.registerTool(
   "list_profile_posts",
   {
     title: "List profile posts",
-    description: "Recent posts/videos for a profile, newest first. Paginate with cursor. 1 credit per success.",
+    description: "Recent posts/videos for a profile, newest first. Paginate with cursor. 1 credit per success. Example: platform='instagram', username='nasa', limit=10.",
     inputSchema: {
       platform: z.enum(PROFILE_POSTS_PLATFORMS).describe("Social network."),
       username: z.string().describe("Handle/username without the @."),
@@ -211,7 +212,7 @@ server.registerTool(
   "list_post_comments",
   {
     title: "List post comments",
-    description: "Comments on a post/video by its URL. Paginate with cursor. 1 credit per success.",
+    description: "Comments on a post/video by its URL. Paginate with cursor. 1 credit per success. Example: platform='youtube', url='https://youtu.be/VIDEO_ID'.",
     inputSchema: {
       platform: z.enum(COMMENTS_PLATFORMS).describe("Social network."),
       url: z.string().describe("Full URL of the post/video."),
@@ -228,7 +229,7 @@ server.registerTool(
   "list_followers",
   {
     title: "List followers (TikTok)",
-    description: "Followers of a TikTok profile. Paginate with cursor. 1 credit per success.",
+    description: "Followers of a TikTok profile. Paginate with cursor. 1 credit per success. Example: platform='tiktok', username='khaby.lame'.",
     inputSchema: {
       platform: z.enum(["tiktok"]).describe("TikTok only."),
       username: z.string().describe("TikTok handle without the @."),
@@ -243,7 +244,7 @@ server.registerTool(
   "list_following",
   {
     title: "List following (TikTok)",
-    description: "Accounts a TikTok profile follows. Paginate with cursor. 1 credit per success.",
+    description: "Accounts a TikTok profile follows. Paginate with cursor. 1 credit per success. Example: platform='tiktok', username='khaby.lame'.",
     inputSchema: {
       platform: z.enum(["tiktok"]).describe("TikTok only."),
       username: z.string().describe("TikTok handle without the @."),
@@ -258,7 +259,7 @@ server.registerTool(
   "search",
   {
     title: "Search",
-    description: "Search a network for users or videos by query. Paginate with cursor. 1 credit per success.",
+    description: "Search a network for users or videos by query. Paginate with cursor. 1 credit per success. Example: platform='tiktok', query='coffee', type='users'.",
     inputSchema: {
       platform: z.enum(SEARCH_PLATFORMS).describe("Social network."),
       query: z.string().describe("Search text."),
@@ -273,7 +274,7 @@ server.registerTool(
   "transcribe_post",
   {
     title: "Transcribe post",
-    description: "Transcript/captions of a video post by its URL. 1 credit per success.",
+    description: "Transcript/captions of a video post by its URL. 1 credit per success. Example: platform='youtube', url='https://youtu.be/VIDEO_ID'.",
     inputSchema: {
       platform: z.enum(TRANSCRIPT_PLATFORMS).describe("Social network."),
       url: z.string().describe("Full URL of the video."),
@@ -286,7 +287,7 @@ server.registerTool(
   "get_demographics",
   {
     title: "Get demographics (TikTok)",
-    description: "Audience demographics for a TikTok profile (where available). 1 credit per success.",
+    description: "Audience demographics for a TikTok profile (where available). 1 credit per success. Example: platform='tiktok', username='charlidamelio'.",
     inputSchema: {
       platform: z.enum(["tiktok"]).describe("TikTok only."),
       username: z.string().describe("TikTok handle without the @."),
@@ -299,7 +300,7 @@ server.registerTool(
   "find_emails",
   {
     title: "Find public emails",
-    description: "Public contact email(s) listed on a profile, where the network exposes them. 1 credit per success.",
+    description: "Public contact email(s) listed on a profile, where the network exposes them. 2 credits per success. Example: platform='instagram', username='nike'.",
     inputSchema: {
       platform: z.enum(EMAILS_PLATFORMS).describe("Social network."),
       username: z.string().describe("Handle/username without the @."),
@@ -312,7 +313,7 @@ server.registerTool(
   "search_ads",
   {
     title: "Search ads library",
-    description: "Search the public ad library of a platform by advertiser/keyword. Paginate with cursor. 1 credit per success.",
+    description: "Search the public ad library of a platform by advertiser/keyword. Paginate with cursor. 1 credit per success. Example: platform='facebook', query='Nike', country='US'.",
     inputSchema: {
       platform: z.enum(ADS_PLATFORMS).describe("Ad platform."),
       query: z.string().describe("Advertiser name or keyword."),
@@ -327,7 +328,7 @@ server.registerTool(
   "check_api_key",
   {
     title: "Check API key",
-    description: "Verify the configured SocialLens API key and see remaining credits. Costs nothing.",
+    description: "Verify the configured SocialLens API key and see remaining credits. Costs nothing. Example: call with no arguments.",
     inputSchema: {},
   },
   async () => result(await call("/ping", {})),
