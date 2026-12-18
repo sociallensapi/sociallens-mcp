@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "sociallens": {
+      "command": "npx",
+      "args": ["-y", "sociallens-mcp"],
+      "env": {
+        "SOCIALLENS_API_KEY": "sk_live_your_key_here"
+      }
+    }
+  }
+}
