@@ -66,6 +66,7 @@ SOCIALLENS_API_KEY=sk_live_your_key_here npx -y sociallens-mcp
 | Tool | What it does | Networks |
 |---|---|---|
 | `get_profile` | Profile + follower/subscriber counts, bio, verification, links | 17 networks |
+| `get_profiles` | Up to 25 profiles in one call (bulk); charged per profile returned | TikTok, Instagram, YouTube, X, Facebook, Threads, Pinterest |
 | `get_post` | Single post/video metrics (likes, comments, views), caption, media | 16 networks |
 | `list_profile_posts` | Recent posts for a profile (paginated) | 9 networks |
 | `list_post_comments` | Comments on a post/video (paginated) | TikTok, Instagram, YouTube, Facebook, Reddit |

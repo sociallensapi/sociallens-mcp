@@ -16,7 +16,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
 
-const VERSION = "0.1.0";
+const VERSION = "0.2.0";
 const API_BASE = (process.env.SOCIALLENS_API_BASE || "https://api.sociallens.dev").replace(/\/+$/, "");
 const API_KEY = process.env.SOCIALLENS_API_KEY || "";
 
@@ -38,6 +38,8 @@ const SEARCH_PLATFORMS = ["tiktok", "instagram", "threads"];
 const TRANSCRIPT_PLATFORMS = ["youtube", "tiktok", "instagram", "x", "reddit", "facebook", "rumble"];
 const EMAILS_PLATFORMS = ["instagram", "tiktok", "youtube", "x", "facebook"];
 const ADS_PLATFORMS = ["facebook", "linkedin", "tiktok", "google"];
+// /profiles (bulk) supports these 7 networks.
+const BULK_PLATFORMS = ["tiktok", "instagram", "youtube", "x", "facebook", "threads", "pinterest"];
 const CACHE_AGES = ["1d", "3d", "7d", "14d", "30d"];
 
 // ---- HTTP helper ----------------------------------------------------------
@@ -83,6 +85,44 @@ async function call(path, params = {}) {
   return { isError: false, text: typeof parsed === "object" ? JSON.stringify(parsed, null, 2) : String(parsed) };
 }
 
+async function callPost(path, body) {
+  if (!API_KEY) {
+    return {
+      isError: true,
+      text:
+        "SOCIALLENS_API_KEY is not set. Add your SocialLens API key to the MCP " +
+        "server environment (env SOCIALLENS_API_KEY). Get one at https://sociallens.dev.",
+    };
+  }
+  let res;
+  try {
+    res = await fetch(API_BASE + "/v1" + path, {
+      method: "POST",
+      headers: {
+        Authorization: "Bearer " + API_KEY,
+        Accept: "application/json",
+        "Content-Type": "application/json",
+        "User-Agent": "sociallens-mcp/" + VERSION,
+      },
+      body: JSON.stringify(body),
+    });
+  } catch (e) {
+    return { isError: true, text: "Network error reaching SocialLens: " + (e?.message || String(e)) };
+  }
+  const text = await res.text();
+  let parsed;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    parsed = text;
+  }
+  if (!res.ok) {
+    const msg = typeof parsed === "object" ? JSON.stringify(parsed, null, 2) : String(parsed);
+    return { isError: true, text: "SocialLens API error (HTTP " + res.status + "):\n" + msg };
+  }
+  return { isError: false, text: typeof parsed === "object" ? JSON.stringify(parsed, null, 2) : String(parsed) };
+}
+
 function result(r) {
   return { content: [{ type: "text", text: r.text }], isError: !!r.isError };
 }
@@ -110,6 +150,29 @@ server.registerTool(
     },
   },
   async (a) => result(await call("/profile", a)),
+);
+
+server.registerTool(
+  "get_profiles",
+  {
+    title: "Get many social profiles (bulk)",
+    description:
+      "Read up to 25 public profiles on one network in a single call. Prefer this over calling get_profile in a loop when you have several handles on the same platform (for example to compare follower counts). " +
+      "Charged 1 credit per profile returned; handles that do not exist and source errors are free. If the balance runs out partway through, the call stops and 'stopped_reason' is set (still a normal result, not an error). " +
+      "Each item in 'results' has a status of ok, not_found or error; an ok item carries the full profile fields.",
+    inputSchema: {
+      platform: z.enum(BULK_PLATFORMS).describe("Social network. Every handle in the call uses this platform."),
+      usernames: z.array(z.string()).min(1).max(25).describe("1 to 25 handles without the @. Duplicates are removed."),
+      ...freshArg,
+      ...cacheArg,
+    },
+  },
+  async (a) => {
+    const body = { platform: a.platform, usernames: a.usernames };
+    if (a.fresh) body.fresh = 1;
+    if (a.cache_max_age) body.cache_max_age = a.cache_max_age;
+    return result(await callPost("/profiles", body));
+  },
 );
 
 server.registerTool(
