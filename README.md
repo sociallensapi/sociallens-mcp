@@ -97,6 +97,12 @@ Cosmos, SoundCloud, Kwai, GitHub, Spotify.
 - Integrations guide: https://sociallens.dev/agents
 - API docs: https://sociallens.dev/docs
 
+## Glama
+
+[![Glama MCP server](https://glama.ai/mcp/servers/sociallensapi/sociallens-mcp/badges/score.svg)](https://glama.ai/mcp/servers/sociallensapi/sociallens-mcp)
+
+sociallens-mcp is listed on [Glama](https://glama.ai/mcp/servers/sociallensapi/sociallens-mcp), the MCP server directory. There you can browse the tools, see the quality score, and try the server online with the [MCP Inspector](https://glama.ai/mcp/inspector) before installing it.
+
 ## Security
 
 To report a vulnerability, see [SECURITY.md](SECURITY.md). Please do not open a public issue for security reports.
