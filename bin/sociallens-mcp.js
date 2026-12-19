@@ -35,7 +35,7 @@ const PROFILE_POSTS_PLATFORMS = [
   "bluesky", "truthsocial",
 ];
 const COMMENTS_PLATFORMS = ["tiktok", "instagram", "youtube", "facebook", "reddit"];
-const SEARCH_PLATFORMS = ["tiktok", "instagram", "threads"];
+const SEARCH_PLATFORMS = ["tiktok", "instagram", "threads", "youtube", "x", "reddit"];
 const TRANSCRIPT_PLATFORMS = ["youtube", "tiktok", "instagram", "x", "reddit", "facebook", "rumble"];
 const EMAILS_PLATFORMS = ["instagram", "tiktok", "youtube", "x", "facebook"];
 const ADS_PLATFORMS = ["facebook", "linkedin", "tiktok", "google"];
@@ -259,7 +259,7 @@ server.registerTool(
   "search",
   {
     title: "Search",
-    description: "Search a network for users or videos by query. Paginate with cursor. 1 credit per success. Example: platform='tiktok', query='coffee', type='users'.",
+    description: "Search a network for users or videos by query. type='users' covers TikTok, Instagram, Threads. type='videos' covers TikTok, YouTube, X, Reddit. Paginate with cursor. 1 credit per success. Example: platform='tiktok', query='coffee', type='users'.",
     inputSchema: {
       platform: z.enum(SEARCH_PLATFORMS).describe("Social network."),
       query: z.string().describe("Search text."),

@@ -73,7 +73,7 @@ SOCIALLENS_API_KEY=sk_live_your_key_here npx -y sociallens-mcp
 | `list_post_comments` | Comments on a post/video (paginated) | TikTok, Instagram, YouTube, Facebook, Reddit |
 | `list_followers` | Followers of a profile (paginated) | TikTok |
 | `list_following` | Accounts a profile follows (paginated) | TikTok |
-| `search` | Search users or videos by query | TikTok, Instagram, Threads |
+| `search` | Search users or videos by query | Users: TikTok, Instagram, Threads. Videos: TikTok, YouTube, X, Reddit |
 | `transcribe_post` | Transcript/captions of a video | YouTube, TikTok, Instagram, X, Reddit, Facebook, Rumble |
 | `get_demographics` | Audience demographics | TikTok |
 | `find_emails` | Public contact email(s) listed on a profile | Instagram, TikTok, YouTube, X, Facebook |
