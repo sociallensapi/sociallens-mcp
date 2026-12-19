@@ -17,7 +17,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
 
-const VERSION = "0.2.1";
+const VERSION = "0.2.2";
 const API_BASE = (process.env.SOCIALLENS_API_BASE || "https://api.sociallens.dev").replace(/\/+$/, "");
 const API_KEY = process.env.SOCIALLENS_API_KEY || "";
 

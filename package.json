@@ -1,7 +1,7 @@
 {
   "name": "sociallens-mcp",
   "mcpName": "dev.sociallens/sociallens-mcp",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Model Context Protocol server for SocialLens: give Claude, Cursor and other MCP clients public social media data from 17 networks (profiles, posts, comments, search, ads, transcripts, emails, demographics).",
   "type": "module",
   "bin": {
