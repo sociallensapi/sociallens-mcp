@@ -96,6 +96,7 @@ Cosmos, SoundCloud, Kwai, GitHub, Spotify.
 - Website & dashboard: https://sociallens.dev
 - Integrations guide: https://sociallens.dev/agents
 - API docs: https://sociallens.dev/docs
+- Cookbook (recipes): https://github.com/sociallensapi/sociallens-python/blob/main/COOKBOOK.md
 
 ## Glama
 
